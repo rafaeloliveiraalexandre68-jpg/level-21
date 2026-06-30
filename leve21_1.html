@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leve21 — Emagrecimento com IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --verde-escuro:#1F3A2E;
+  --verde:#3F7A53;
+  --verde-claro:#9FD8AC;
+  --creme:#F6F4ED;
+  --branco:#FFFFFF;
+  --laranja:#E0763B;
+  --texto:#1B231E;
+  --cinza:#6B756D;
+  --radius:18px;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:'Manrope',sans-serif;background:var(--creme);color:var(--texto);}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:700;margin:0;}
+.app{max-width:1080px;margin:0 auto;padding:0 20px 80px;}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid #E3E0D4;position:sticky;top:0;background:var(--creme);z-index:10;}
+.brand{display:flex;align-items:center;gap:10px;}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--verde-escuro);display:flex;align-items:center;justify-content:center;color:var(--verde-claro);font-family:'Fraunces',serif;font-weight:700;font-size:15px;}
+.brand-name{font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:var(--verde-escuro);}
+nav{display:flex;gap:4px;background:var(--branco);padding:5px;border-radius:14px;border:1px solid #E3E0D4;}
+nav button{border:none;background:none;padding:9px 16px;border-radius:10px;font-family:'Manrope';font-weight:600;font-size:13.5px;color:var(--cinza);cursor:pointer;transition:.15s;}
+nav button.active{background:var(--verde-escuro);color:var(--branco);}
+.hero{padding:48px 0 20px;}
+.eyebrow{color:var(--verde);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;}
+.hero h1{font-size:38px;line-height:1.1;margin-top:8px;color:var(--verde-escuro);max-width:600px;}
+.hero p{color:var(--cinza);max-width:480px;margin-top:12px;font-size:15px;}
+.card{background:var(--branco);border:1px solid #E3E0D4;border-radius:var(--radius);padding:22px;margin-bottom:18px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr;}}
+.stat{padding:18px;border-radius:14px;background:var(--verde-escuro);color:var(--branco);}
+.stat .num{font-family:'Fraunces',serif;font-size:30px;font-weight:700;}
+.stat.alt{background:var(--verde-claro);color:var(--verde-escuro);}
+.stat.alt2{background:var(--laranja);color:var(--branco);}
+.stat small{display:block;opacity:.85;font-size:12px;margin-top:4px;}
+label{font-size:12.5px;font-weight:700;color:var(--verde-escuro);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
+input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid #E3E0D4;border-radius:10px;font-family:'Manrope';font-size:14px;background:var(--branco);color:var(--texto);}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde-claro);border-color:var(--verde);}
+.field{margin-bottom:14px;}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--verde-escuro);color:var(--branco);border:none;padding:12px 20px;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer;font-family:'Manrope';}
+.btn:hover{background:#16291f;}
+.btn.outline{background:transparent;color:var(--verde-escuro);border:1.5px solid var(--verde-escuro);}
+.btn.sm{padding:8px 13px;font-size:12.5px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.row{display:flex;gap:10px;flex-wrap:wrap;}
+.photo-drop{border:2px dashed #CFE3D2;border-radius:14px;padding:26px;text-align:center;color:var(--cinza);cursor:pointer;background:#FBFAF6;}
+.photo-drop img{max-width:100%;max-height:220px;border-radius:10px;margin-top:10px;}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--verde-claro);color:var(--verde-escuro);text-transform:uppercase;letter-spacing:.03em;}
+.tag.photo{background:#D9E9FF;color:#1E4D8C;}
+.tag.manual{background:#F0E5D8;color:#7A5230;}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #EFEDE3;}
+.list-item:last-child{border-bottom:none;}
+.list-item .meta{font-size:12.5px;color:var(--cinza);margin-top:2px;}
+.del{background:none;border:none;color:var(--cinza);cursor:pointer;font-size:18px;}
+.del:hover{color:var(--laranja);}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.muted{color:var(--cinza);font-size:13.5px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--verde-escuro);color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:100;display:none;}
+.alarm-banner{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:var(--laranja);color:#fff;padding:16px 24px;border-radius:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:200;display:none;text-align:center;}
+.alarm-banner button{margin-top:8px;}
+.checkrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--cinza);}
+.dow{display:flex;gap:5px;flex-wrap:wrap;}
+.dow span{width:30px;height:30px;border-radius:8px;border:1.5px solid #E3E0D4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;color:var(--cinza);}
+.dow span.on{background:var(--verde);border-color:var(--verde);color:#fff;}
+.empty{padding:30px;text-align:center;color:var(--cinza);font-size:13.5px;}
+.page{display:none;}
+.page.active{display:block;}
+.foot-note{font-size:11.5px;color:var(--cinza);margin-top:10px;}
+.overlay{position:fixed;inset:0;background:rgba(31,58,46,.55);display:flex;align-items:center;justify-content:center;z-index:500;padding:20px;}
+.overlay.hidden{display:none;}
+.onboard-card{background:var(--branco);border-radius:22px;max-width:520px;width:100%;padding:34px;max-height:92vh;overflow-y:auto;}
+.onboard-card .logo{margin-bottom:10px;}
+.onboard-card h2{font-size:24px;color:var(--verde-escuro);margin-bottom:6px;}
+.step{display:none;}
+.step.active{display:block;}
+.progress-dots{display:flex;gap:6px;margin-bottom:18px;}
+.progress-dots span{height:5px;flex:1;border-radius:4px;background:#E3E0D4;}
+.progress-dots span.done{background:var(--verde);}
+.onboard-nav{display:flex;justify-content:space-between;margin-top:18px;}
+.radio-group{display:flex;gap:10px;}
+.radio-group label{flex:1;border:1.5px solid #E3E0D4;border-radius:10px;padding:11px;text-align:center;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--cinza);text-transform:none;letter-spacing:0;}
+.radio-group input{display:none;}
+.radio-group input:checked + span{color:var(--verde-escuro);}
+.radio-group label:has(input:checked){border-color:var(--verde);background:#F2F9F3;}
+.summary-box{background:#F2F9F3;border:1px solid var(--verde-claro);border-radius:14px;padding:18px;margin-top:8px;}
+.summary-box .big{font-family:'Fraunces',serif;font-size:32px;color:var(--verde-escuro);font-weight:700;}
+</style>
+</head>
+<body>
+
+<div class="overlay hidden" id="onboard-overlay">
+  <div class="onboard-card">
+    <div class="logo">21</div>
+    <h2>Antes de começar...</h2>
+    <p class="muted" style="margin-bottom:18px;">Responda algumas perguntas rápidas para gerarmos seu relatório inicial e sua meta de calorias personalizada.</p>
+    <div class="progress-dots">
+      <span id="dot-1"></span><span id="dot-2"></span><span id="dot-3"></span><span id="dot-4"></span>
+    </div>
+
+    <div class="step active" id="step-1">
+      <div class="field"><label>Qual seu nome?</label><input id="ob-nome" placeholder="Ex: Maria"></div>
+      <div class="field"><label>Idade</label><input id="ob-idade" type="number" placeholder="Ex: 32"></div>
+      <div class="field">
+        <label>Sexo biológico (usado só para calcular calorias)</label>
+        <div class="radio-group">
+          <label><input type="radio" name="ob-sexo" value="F" checked><span>Feminino</span></label>
+          <label><input type="radio" name="ob-sexo" value="M"><span>Masculino</span></label>
+        </div>
+      </div>
+      <div class="onboard-nav"><span></span><button class="btn" id="ob-next-1">Próximo</button></div>
+    </div>
+
+    <div class="step" id="step-2">
+      <div class="field"><label>Altura (cm)</label><input id="ob-altura" type="number" placeholder="Ex: 165"></div>
+      <div class="field"><label>Peso atual (kg)</label><input id="ob-peso-atual" type="number" step="0.1" placeholder="Ex: 80"></div>
+      <div class="field"><label>Peso ideal / desejado (kg)</label><input id="ob-peso-ideal" type="number" step="0.1" placeholder="Ex: 68"></div>
+      <div class="onboard-nav"><button class="btn outline" id="ob-back-2">Voltar</button><button class="btn" id="ob-next-2">Próximo</button></div>
+    </div>
+
+    <div class="step" id="step-3">
+      <div class="field">
+        <label>Nível de atividade física</label>
+        <select id="ob-atividade">
+          <option value="1.2">Sedentário (pouco ou nenhum exercício)</option>
+          <option value="1.375" selected>Leve (1-3x por semana)</option>
+          <option value="1.55">Moderado (3-5x por semana)</option>
+          <option value="1.725">Intenso (6-7x por semana)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Qual seu maior objetivo agora?</label>
+        <select id="ob-objetivo">
+          <option value="perder">Perder peso</option>
+          <option value="manter">Manter o peso</option>
+          <option value="ganhar_massa">Perder gordura e ganhar massa</option>
+        </select>
+      </div>
+      <div class="onboard-nav"><button class="btn outline" id="ob-back-3">Voltar</button><button class="btn" id="ob-next-3">Ver meu relatório</button></div>
+    </div>
+
+    <div class="step" id="step-4">
+      <h3 style="margin-bottom:10px;">Seu relatório inicial</h3>
+      <div class="summary-box">
+        <div class="muted">Meta de calorias sugerida por dia</div>
+        <div class="big" id="ob-result-cal">—</div>
+        <div class="muted" id="ob-result-detail" style="margin-top:6px;"></div>
+      </div>
+      <div class="grid2" style="margin-top:14px;">
+        <div class="stat alt"><div class="num" id="ob-result-imc">—</div><small>IMC atual</small></div>
+        <div class="stat alt2"><div class="num" id="ob-result-falta">—</div><small>kg até o peso ideal</small></div>
+      </div>
+      <p class="foot-note">Esses valores são uma estimativa inicial baseada na fórmula de Mifflin-St Jeor. Eles servem como ponto de partida — ajuste sua meta a qualquer momento na aba Dashboard.</p>
+      <div class="onboard-nav"><span></span><button class="btn" id="ob-finish">Entrar no Leve21</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">21</div>
+      <div class="brand-name">Leve21</div>
+    </div>
+    <nav id="nav">
+      <button data-page="dashboard" class="active">Dashboard</button>
+      <button data-page="refeicao">Refeição</button>
+      <button data-page="dieta">Dieta</button>
+      <button data-page="rotina">Rotina</button>
+      <button data-page="relatorio">Relatório</button>
+    </nav>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section id="page-dashboard" class="page active">
+    <div class="hero">
+      <div class="eyebrow">Painel de hoje</div>
+      <h1>Seu dia, em uma tela só.</h1>
+      <p>Calorias estimadas por foto, dieta planejada e rotina de hábitos — tudo conectado ao seu banco de dados Leve21.</p>
+    </div>
+
+    <div class="grid3">
+      <div class="stat"><div class="num" id="stat-calorias">0</div><small>kcal consumidas hoje (meta: <span id="stat-meta">2000</span>)</small></div>
+      <div class="stat alt"><div class="num" id="stat-refeicoes">0</div><small>refeições registradas hoje</small></div>
+      <div class="stat alt2"><div class="num" id="stat-rotina">0/0</div><small>itens de rotina concluídos hoje</small></div>
+    </div>
+
+    <div class="grid2" style="margin-top:18px;">
+      <div class="card">
+        <div class="section-title"><h3>Últimas refeições</h3><span class="muted">hoje</span></div>
+        <div id="dash-meals"><div class="empty">Nenhuma refeição ainda. Vá em "Refeição" para registrar.</div></div>
+      </div>
+      <div class="card">
+        <div class="section-title"><h3>Próximos alarmes</h3><span class="muted">dieta + rotina</span></div>
+        <div id="dash-alarms"><div class="empty">Nenhum horário configurado ainda.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><h3>Meta diária de calorias</h3></div>
+      <div class="row" style="align-items:flex-end;">
+        <div class="field" style="flex:1;min-width:180px;"><label>Meta (kcal/dia)</label><input id="goal-input" type="number" value="2000"></div>
+        <button class="btn" id="save-goal">Salvar meta</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFEIÇÃO -->
+  <section id="page-refeicao" class="page">
+    <div class="hero" style="padding-top:30px;">
+      <div class="eyebrow">Registrar refeição</div>
+      <h1>Tire uma foto da comida.</h1>
+      <p>A IA estima as calorias automaticamente. Você também pode ajustar ou cadastrar manualmente.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-bottom:14px;">Por foto</h3>
+        <div class="photo-drop" id="photo-drop">
+          <div id="photo-drop-text">📷 Clique para enviar uma foto da refeição</div>
+          <img id="photo-preview" style="display:none;">
+        </div>
+        <input type="file" id="photo-input" accept="image/*" style="display:none;">
+        <button class="btn" id="analyze-btn" style="margin-top:14px;" disabled>Analisar com IA</button>
+        <div class="foot-note" id="analyze-status"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:14px;">Confirmar e salvar</h3>
+        <div class="field">
+          <label>⚠️ Nome da comida (obrigatório)</label>
+          <input id="meal-name" placeholder="Ex: Arroz, feijão e frango grelhado">
+        </div>
+        <div class="field">
+          <label>⚠️ Quantidade certa (obrigatório)</label>
+          <input id="meal-qty" placeholder="Ex: 150g de arroz, 1 filé de 120g">
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label>Calorias (kcal)</label><input id="meal-cal" type="number"></div>
+          <div class="field" style="flex:1;"><label>Proteína (g)</label><input id="meal-prot" type="number"></div>
+          <div class="field" style="flex:1;"><label>Carbo (g)</label><input id="meal-carb" type="number"></div>
+          <div class="field" style="flex:1;"><label>Gordura (g)</label><input id="meal-fat" type="number"></div>
+        </div>
+        <p class="foot-note">Quanto mais precisos forem o nome e a quantidade, mais exata fica a estimativa de calorias — tanto da IA quanto do seu controle manual.</p>
+        <button class="btn" id="save-meal">Salvar refeição</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><h3>Refeições de hoje</h3></div>
+      <div id="meals-list"><div class="empty">Nada registrado ainda hoje.</div></div>
+    </div>
+  </section>
+
+  <!-- DIETA -->
+  <section id="page-dieta" class="page">
+    <div class="hero" style="padding-top:30px;">
+      <div class="eyebrow">Plano de dieta</div>
+      <h1>O que comer, e a que horas.</h1>
+      <p>Configure horário e alimento — o Leve21 toca um alarme no navegador quando chegar a hora.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;">Novo horário de dieta</h3>
+      <div class="grid2">
+        <div class="field"><label>Alimento / refeição</label><input id="diet-food" placeholder="Ex: Omelete proteico"></div>
+        <div class="field"><label>Quantidade</label><input id="diet-qty" placeholder="Ex: 3 claras + 1 ovo"></div>
+      </div>
+      <div class="row">
+        <div class="field" style="width:150px;"><label>Horário</label><input id="diet-time" type="time"></div>
+        <div class="field" style="flex:1;"><label>Dias da semana</label><div class="dow" id="diet-dow"></div></div>
+      </div>
+      <button class="btn" id="save-diet">Adicionar à dieta</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><h3>Sua dieta programada</h3></div>
+      <div id="diet-list"><div class="empty">Nenhum horário cadastrado.</div></div>
+    </div>
+  </section>
+
+  <!-- ROTINA -->
+  <section id="page-rotina" class="page">
+    <div class="hero" style="padding-top:30px;">
+      <div class="eyebrow">Rotina de hábitos</div>
+      <h1>Ômega 3, treino, água...</h1>
+      <p>Configure qualquer hábito recorrente com horário. O Leve21 toca o alarme e marca como feito.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;">Novo hábito</h3>
+      <div class="grid2">
+        <div class="field"><label>Título</label><input id="rt-title" placeholder="Ex: Tomar ômega 3"></div>
+        <div class="field"><label>Categoria</label>
+          <select id="rt-cat">
+            <option value="suplemento">Suplemento</option>
+            <option value="treino">Treino</option>
+            <option value="agua">Água</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" style="width:150px;"><label>Horário</label><input id="rt-time" type="time"></div>
+        <div class="field" style="flex:1;"><label>Dias da semana</label><div class="dow" id="rt-dow"></div></div>
+      </div>
+      <button class="btn" id="save-routine">Adicionar à rotina</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><h3>Sua rotina</h3></div>
+      <div id="routine-list"><div class="empty">Nenhum hábito cadastrado.</div></div>
+    </div>
+  </section>
+
+  <!-- RELATÓRIO -->
+  <section id="page-relatorio" class="page">
+    <div class="hero" style="padding-top:30px;">
+      <div class="eyebrow">Relatório</div>
+      <h1>Sua evolução, em números.</h1>
+      <p>Resumo dos últimos 7 dias: calorias, peso e cumprimento da dieta e da rotina.</p>
+    </div>
+
+    <div class="grid3">
+      <div class="stat"><div class="num" id="rep-media-cal">0</div><small>média de kcal/dia (7 dias)</small></div>
+      <div class="stat alt"><div class="num" id="rep-dias-meta">0/7</div><small>dias dentro da meta</small></div>
+      <div class="stat alt2"><div class="num" id="rep-peso-var">—</div><small>variação de peso no período</small></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><h3>Calorias por dia (últimos 7 dias)</h3></div>
+      <div id="rep-cal-chart" style="display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px;"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="section-title"><h3>Registrar peso</h3></div>
+        <div class="row" style="align-items:flex-end;">
+          <div class="field" style="flex:1;"><label>Peso atual (kg)</label><input id="weight-input" type="number" step="0.1" placeholder="Ex: 78.5"></div>
+          <button class="btn" id="save-weight">Salvar</button>
+        </div>
+        <div id="weight-history" style="margin-top:6px;"></div>
+      </div>
+      <div class="card">
+        <div class="section-title"><h3>Adesão (7 dias)</h3></div>
+        <div class="list-item"><div>🍽️ Dieta planejada</div><div style="font-weight:700;" id="rep-dieta-pct">—</div></div>
+        <div class="list-item"><div>✅ Rotina de hábitos</div><div style="font-weight:700;" id="rep-rotina-pct">—</div></div>
+        <p class="foot-note">Adesão estimada comparando quantos itens de dieta/rotina existem por dia vs. quantas refeições foram registradas no mesmo período. Para uma marcação exata de "feito", use o botão ✓ na lista de hoje.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="alarm-banner" id="alarm-banner">
+  <div id="alarm-text"></div>
+  <button class="btn sm" style="background:#fff;color:var(--laranja);" id="alarm-dismiss">OK, entendi</button>
+</div>
+
+<script>
+/* ===================== CONFIG SUPABASE ===================== */
+const SUPABASE_URL = "https://hqqtpmgjticlcqxgkryt.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhxcXRwbWdqdGljbGNxeGdrcnl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4MjQ4NjAsImV4cCI6MjA5ODQwMDg2MH0.zxEk_kcfPmr8Y-bNyayf4zV6IO3xdR4Zphb3heByjH0";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const DOW_LABELS = ['D','S','T','Q','Q','S','S'];
+
+/* ===================== NAV ===================== */
+document.querySelectorAll('#nav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+btn.dataset.page).classList.add('active');
+    if(btn.dataset.page === 'relatorio') loadReport();
+  });
+});
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none', 2600);
+}
+
+/* ===================== DOW PICKERS ===================== */
+function buildDow(containerId, selected){
+  const c = document.getElementById(containerId);
+  c.innerHTML='';
+  selected = selected || [0,1,2,3,4,5,6];
+  DOW_LABELS.forEach((lab,i)=>{
+    const s = document.createElement('span');
+    s.textContent = lab;
+    if(selected.includes(i)) s.classList.add('on');
+    s.dataset.day = i;
+    s.addEventListener('click', ()=> s.classList.toggle('on'));
+    c.appendChild(s);
+  });
+}
+function getDow(containerId){
+  return [...document.querySelectorAll('#'+containerId+' span.on')].map(s=>parseInt(s.dataset.day));
+}
+buildDow('diet-dow');
+buildDow('rt-dow');
+
+/* ===================== FOTO + ANÁLISE IA ===================== */
+let photoBase64 = null;
+const photoInput = document.getElementById('photo-input');
+document.getElementById('photo-drop').addEventListener('click', ()=>photoInput.click());
+photoInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    photoBase64 = reader.result.split(',')[1];
+    document.getElementById('photo-preview').src = reader.result;
+    document.getElementById('photo-preview').style.display='block';
+    document.getElementById('photo-drop-text').textContent = '📷 Foto carregada — clique para trocar';
+    document.getElementById('analyze-btn').disabled = false;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('analyze-btn').addEventListener('click', async ()=>{
+  if(!photoBase64) return;
+  const status = document.getElementById('analyze-status');
+  status.textContent = 'Analisando a foto com IA...';
+  document.getElementById('analyze-btn').disabled = true;
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: photoBase64 } },
+            { type: "text", text: "Analise esta foto de comida. Responda APENAS em JSON puro, sem markdown, sem texto extra, no formato: {\"food_name\": \"nome estimado do prato\", \"quantity\": \"quantidade/porção estimada (ex: 300g, 1 prato médio)\", \"calories\": numero_inteiro, \"protein_g\": numero, \"carbs_g\": numero, \"fat_g\": numero}. Esses valores são uma ESTIMATIVA inicial — o usuário deve confirmar manualmente o nome exato e a quantidade certa da comida para maior precisão." }
+          ]
+        }]
+      })
+    });
+    const data = await response.json();
+    const textBlock = data.content.find(b=>b.type==='text');
+    const clean = textBlock.text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    document.getElementById('meal-name').value = parsed.food_name || '';
+    document.getElementById('meal-qty').value = parsed.quantity || '';
+    document.getElementById('meal-cal').value = parsed.calories || '';
+    document.getElementById('meal-prot').value = parsed.protein_g || '';
+    document.getElementById('meal-carb').value = parsed.carbs_g || '';
+    document.getElementById('meal-fat').value = parsed.fat_g || '';
+    status.textContent = '✅ Estimativa pronta. Confira o nome e a quantidade antes de salvar.';
+  }catch(err){
+    console.error(err);
+    status.textContent = '⚠️ Não foi possível analisar a foto. Preencha manualmente.';
+  }
+  document.getElementById('analyze-btn').disabled = false;
+});
+
+/* ===================== SALVAR REFEIÇÃO ===================== */
+document.getElementById('save-meal').addEventListener('click', async ()=>{
+  const name = document.getElementById('meal-name').value.trim();
+  const qty = document.getElementById('meal-qty').value.trim();
+  if(!name || !qty){
+    toast('Preencha o nome da comida e a quantidade certa.');
+    return;
+  }
+  const payload = {
+    food_name: name,
+    quantity: qty,
+    calories_estimate: parseFloat(document.getElementById('meal-cal').value) || 0,
+    protein_g: parseFloat(document.getElementById('meal-prot').value) || null,
+    carbs_g: parseFloat(document.getElementById('meal-carb').value) || null,
+    fat_g: parseFloat(document.getElementById('meal-fat').value) || null,
+    source: photoBase64 ? 'photo' : 'manual'
+  };
+  const { error } = await sb.from('meals').insert(payload);
+  if(error){ toast('Erro ao salvar: '+error.message); return; }
+  toast('Refeição salva!');
+  ['meal-name','meal-qty','meal-cal','meal-prot','meal-carb','meal-fat'].forEach(id=>document.getElementById(id).value='');
+  photoBase64 = null;
+  document.getElementById('photo-preview').style.display='none';
+  document.getElementById('photo-drop-text').textContent = '📷 Clique para enviar uma foto da refeição';
+  document.getElementById('analyze-status').textContent='';
+  loadMeals();
+});
+
+async function loadMeals(){
+  const startOfDay = new Date(); startOfDay.setHours(0,0,0,0);
+  const { data, error } = await sb.from('meals').select('*').gte('created_at', startOfDay.toISOString()).order('created_at',{ascending:false});
+  if(error){ console.error(error); return; }
+  const listEl = document.getElementById('meals-list');
+  const dashEl = document.getElementById('dash-meals');
+  if(!data || data.length===0){
+    listEl.innerHTML = '<div class="empty">Nada registrado ainda hoje.</div>';
+    dashEl.innerHTML = '<div class="empty">Nenhuma refeição ainda. Vá em "Refeição" para registrar.</div>';
+  }else{
+    listEl.innerHTML = data.map(m=>`
+      <div class="list-item">
+        <div>
+          <span class="tag ${m.source==='photo'?'photo':'manual'}">${m.source==='photo'?'Foto + IA':'Manual'}</span>
+          <div style="margin-top:6px;font-weight:700;">${m.food_name}</div>
+          <div class="meta">${m.quantity} · ${m.calories_estimate} kcal</div>
+        </div>
+        <button class="del" onclick="deleteMeal('${m.id}')">✕</button>
+      </div>
+    `).join('');
+    dashEl.innerHTML = data.slice(0,4).map(m=>`
+      <div class="list-item">
+        <div><div style="font-weight:700;">${m.food_name}</div><div class="meta">${m.quantity}</div></div>
+        <div style="font-weight:700;color:var(--verde);">${m.calories_estimate} kcal</div>
+      </div>
+    `).join('');
+  }
+  const totalCal = (data||[]).reduce((s,m)=>s+(m.calories_estimate||0),0);
+  document.getElementById('stat-calorias').textContent = Math.round(totalCal);
+  document.getElementById('stat-refeicoes').textContent = (data||[]).length;
+}
+window.deleteMeal = async (id)=>{
+  await sb.from('meals').delete().eq('id', id);
+  loadMeals();
+};
+
+/* ===================== DIETA ===================== */
+document.getElementById('save-diet').addEventListener('click', async ()=>{
+  const food = document.getElementById('diet-food').value.trim();
+  const qty = document.getElementById('diet-qty').value.trim();
+  const time = document.getElementById('diet-time').value;
+  if(!food || !qty || !time){ toast('Preencha alimento, quantidade e horário.'); return; }
+  const days = getDow('diet-dow');
+  const { error } = await sb.from('diet_plan').insert({ food_name: food, quantity: qty, time_of_day: time, days_of_week: days });
+  if(error){ toast('Erro: '+error.message); return; }
+  toast('Adicionado à dieta!');
+  document.getElementById('diet-food').value='';
+  document.getElementById('diet-qty').value='';
+  document.getElementById('diet-time').value='';
+  loadDiet();
+});
+
+async function loadDiet(){
+  const { data, error } = await sb.from('diet_plan').select('*').eq('active', true).order('time_of_day');
+  if(error){ console.error(error); return; }
+  const el = document.getElementById('diet-list');
+  if(!data || data.length===0){
+    el.innerHTML = '<div class="empty">Nenhum horário cadastrado.</div>';
+  }else{
+    el.innerHTML = data.map(d=>`
+      <div class="list-item">
+        <div>
+          <div style="font-weight:700;">⏰ ${d.time_of_day.slice(0,5)} — ${d.food_name}</div>
+          <div class="meta">${d.quantity} · dias: ${d.days_of_week.map(x=>DOW_LABELS[x]).join(' ')}</div>
+        </div>
+        <button class="del" onclick="deleteDiet('${d.id}')">✕</button>
+      </div>
+    `).join('');
+  }
+  renderUpcoming();
+}
+window.deleteDiet = async (id)=>{
+  await sb.from('diet_plan').delete().eq('id', id);
+  loadDiet();
+};
+
+/* ===================== ROTINA ===================== */
+document.getElementById('save-routine').addEventListener('click', async ()=>{
+  const title = document.getElementById('rt-title').value.trim();
+  const cat = document.getElementById('rt-cat').value;
+  const time = document.getElementById('rt-time').value;
+  if(!title || !time){ toast('Preencha o título e o horário.'); return; }
+  const days = getDow('rt-dow');
+  const { error } = await sb.from('routine_items').insert({ title, category: cat, time_of_day: time, days_of_week: days });
+  if(error){ toast('Erro: '+error.message); return; }
+  toast('Hábito adicionado!');
+  document.getElementById('rt-title').value='';
+  document.getElementById('rt-time').value='';
+  loadRoutine();
+});
+
+const CAT_ICON = { suplemento:'💊', treino:'🏋️', agua:'💧', outro:'✅' };
+async function loadRoutine(){
+  const { data, error } = await sb.from('routine_items').select('*').eq('active', true).order('time_of_day');
+  if(error){ console.error(error); return; }
+  const el = document.getElementById('routine-list');
+  if(!data || data.length===0){
+    el.innerHTML = '<div class="empty">Nenhum hábito cadastrado.</div>';
+  }else{
+    el.innerHTML = data.map(r=>`
+      <div class="list-item">
+        <div>
+          <div style="font-weight:700;">${CAT_ICON[r.category]||'✅'} ${r.time_of_day.slice(0,5)} — ${r.title}</div>
+          <div class="meta">${r.category} · dias: ${r.days_of_week.map(x=>DOW_LABELS[x]).join(' ')}</div>
+        </div>
+        <button class="del" onclick="deleteRoutine('${r.id}')">✕</button>
+      </div>
+    `).join('');
+  }
+  document.getElementById('stat-rotina').textContent = `0/${(data||[]).length}`;
+  renderUpcoming();
+}
+window.deleteRoutine = async (id)=>{
+  await sb.from('routine_items').delete().eq('id', id);
+  loadRoutine();
+};
+
+/* ===================== DASHBOARD: PRÓXIMOS ALARMES ===================== */
+let dietCache = [], routineCache = [];
+async function renderUpcoming(){
+  const [{data: diet}, {data: routine}] = await Promise.all([
+    sb.from('diet_plan').select('*').eq('active', true),
+    sb.from('routine_items').select('*').eq('active', true)
+  ]);
+  dietCache = diet || []; routineCache = routine || [];
+  const all = [
+    ...dietCache.map(d=>({label:`🍽️ ${d.food_name}`, time:d.time_of_day})),
+    ...routineCache.map(r=>({label:`${CAT_ICON[r.category]||'✅'} ${r.title}`, time:r.time_of_day}))
+  ].sort((a,b)=>a.time.localeCompare(b.time));
+  const el = document.getElementById('dash-alarms');
+  if(all.length===0){
+    el.innerHTML = '<div class="empty">Nenhum horário configurado ainda.</div>';
+  }else{
+    el.innerHTML = all.map(a=>`<div class="list-item"><div style="font-weight:700;">${a.label}</div><div class="meta">${a.time.slice(0,5)}</div></div>`).join('');
+  }
+}
+
+/* ===================== META ===================== */
+document.getElementById('save-goal').addEventListener('click', async ()=>{
+  const val = parseFloat(document.getElementById('goal-input').value) || 2000;
+  await sb.from('user_goals').delete().neq('id','00000000-0000-0000-0000-000000000000');
+  await sb.from('user_goals').insert({ daily_calorie_goal: val });
+  document.getElementById('stat-meta').textContent = val;
+  toast('Meta salva!');
+});
+
+/* ===================== SISTEMA DE ALARME ===================== */
+if('Notification' in window && Notification.permission === 'default'){
+  Notification.requestPermission();
+}
+function fireAlarm(text){
+  document.getElementById('alarm-text').textContent = '⏰ ' + text;
+  document.getElementById('alarm-banner').style.display = 'block';
+  try{
+    if('Notification' in window && Notification.permission === 'granted'){
+      new Notification('Leve21', { body: text });
+    }
+  }catch(e){}
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880; o.start();
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    setTimeout(()=>{o.stop(); ctx.close();}, 700);
+  }catch(e){}
+}
+document.getElementById('alarm-dismiss').addEventListener('click', ()=>{
+  document.getElementById('alarm-banner').style.display='none';
+});
+
+let firedToday = new Set();
+setInterval(()=>{
+  const now = new Date();
+  const hhmm = now.toTimeString().slice(0,5);
+  const dow = now.getDay();
+  const key = now.toDateString();
+  [...dietCache.map(d=>({...d, kind:'dieta'})), ...routineCache.map(r=>({...r, title:r.title, kind:'rotina'}))].forEach(item=>{
+    const t = (item.time_of_day||'').slice(0,5);
+    const id = key+'_'+item.id;
+    if(t === hhmm && item.days_of_week.includes(dow) && !firedToday.has(id)){
+      firedToday.add(id);
+      const label = item.kind==='dieta' ? `Hora de comer: ${item.food_name} (${item.quantity})` : `Hora de: ${item.title}`;
+      fireAlarm(label);
+    }
+  });
+}, 15000);
+
+/* ===================== RELATÓRIO ===================== */
+document.getElementById('save-weight').addEventListener('click', async ()=>{
+  const w = parseFloat(document.getElementById('weight-input').value);
+  if(!w){ toast('Informe o peso.'); return; }
+  const { error } = await sb.from('weight_log').insert({ weight_kg: w });
+  if(error){ toast('Erro: '+error.message); return; }
+  document.getElementById('weight-input').value='';
+  toast('Peso registrado!');
+  loadReport();
+});
+
+async function loadReport(){
+  const sevenDaysAgo = new Date(); sevenDaysAgo.setDate(sevenDaysAgo.getDate()-6); sevenDaysAgo.setHours(0,0,0,0);
+
+  const goalRes = await sb.from('user_goals').select('*').order('updated_at',{ascending:false}).limit(1);
+  const goal = (goalRes.data && goalRes.data[0]) ? goalRes.data[0].daily_calorie_goal : 2000;
+
+  const { data: meals } = await sb.from('meals').select('*').gte('created_at', sevenDaysAgo.toISOString());
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i); d.setHours(0,0,0,0);
+    days.push(d);
+  }
+  const dayTotals = days.map(d=>{
+    const next = new Date(d); next.setDate(next.getDate()+1);
+    const total = (meals||[]).filter(m=>{
+      const t = new Date(m.created_at);
+      return t>=d && t<next;
+    }).reduce((s,m)=>s+(m.calories_estimate||0),0);
+    return { date: d, total };
+  });
+
+  const maxVal = Math.max(...dayTotals.map(d=>d.total), goal, 1);
+  const chartEl = document.getElementById('rep-cal-chart');
+  const weekday = ['D','S','T','Q','Q','S','S'];
+  chartEl.innerHTML = dayTotals.map(d=>{
+    const h = Math.max(4, Math.round((d.total/maxVal)*140));
+    const ok = d.total>0 && d.total<=goal;
+    const color = d.total===0 ? '#E3E0D4' : (ok ? 'var(--verde)' : 'var(--laranja)');
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+      <div style="font-size:10.5px;color:var(--cinza);font-weight:700;">${Math.round(d.total)}</div>
+      <div style="width:100%;max-width:34px;height:${h}px;background:${color};border-radius:6px 6px 2px 2px;"></div>
+      <div style="font-size:11px;color:var(--cinza);">${weekday[d.date.getDay()]}</div>
+    </div>`;
+  }).join('');
+
+  const avg = dayTotals.reduce((s,d)=>s+d.total,0)/7;
+  document.getElementById('rep-media-cal').textContent = Math.round(avg);
+  const diasNaMeta = dayTotals.filter(d=>d.total>0 && d.total<=goal).length;
+  document.getElementById('rep-dias-meta').textContent = `${diasNaMeta}/7`;
+
+  const { data: weights } = await sb.from('weight_log').select('*').order('logged_at',{ascending:true});
+  if(weights && weights.length>0){
+    const recentInRange = weights.filter(w=> new Date(w.logged_at) >= sevenDaysAgo);
+    const first = recentInRange.length>0 ? recentInRange[0] : weights[0];
+    const last = weights[weights.length-1];
+    const diff = (last.weight_kg - first.weight_kg).toFixed(1);
+    document.getElementById('rep-peso-var').textContent = (diff>0?'+':'')+diff+'kg';
+    document.getElementById('weight-history').innerHTML = weights.slice(-5).reverse().map(w=>`
+      <div class="list-item"><div class="meta">${new Date(w.logged_at).toLocaleDateString('pt-BR')}</div><div style="font-weight:700;">${w.weight_kg} kg</div></div>
+    `).join('');
+  }else{
+    document.getElementById('rep-peso-var').textContent = '—';
+    document.getElementById('weight-history').innerHTML = '<div class="empty">Nenhum peso registrado ainda.</div>';
+  }
+
+  const { data: dietItems } = await sb.from('diet_plan').select('*').eq('active', true);
+  const { data: routineItems } = await sb.from('routine_items').select('*').eq('active', true);
+  const expectedDietPerDay = (dietItems||[]).length;
+  const expectedRoutinePerDay = (routineItems||[]).length;
+  const mealsCount = (meals||[]).length;
+  const dietPct = expectedDietPerDay>0 ? Math.min(100, Math.round((mealsCount/(expectedDietPerDay*7))*100)) : null;
+  document.getElementById('rep-dieta-pct').textContent = dietPct===null ? 'sem dados' : dietPct+'%';
+  document.getElementById('rep-rotina-pct').textContent = expectedRoutinePerDay>0 ? '— configure check diário' : 'sem dados';
+}
+
+/* ===================== ONBOARDING ===================== */
+let obStep = 1;
+function showObStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step-'+n).classList.add('active');
+  for(let i=1;i<=4;i++){
+    document.getElementById('dot-'+i).classList.toggle('done', i<=n);
+  }
+  obStep = n;
+}
+document.getElementById('ob-next-1').addEventListener('click', ()=>{
+  if(!document.getElementById('ob-nome').value.trim() || !document.getElementById('ob-idade').value){
+    toast('Preencha nome e idade.'); return;
+  }
+  showObStep(2);
+});
+document.getElementById('ob-back-2').addEventListener('click', ()=>showObStep(1));
+document.getElementById('ob-next-2').addEventListener('click', ()=>{
+  if(!document.getElementById('ob-altura').value || !document.getElementById('ob-peso-atual').value || !document.getElementById('ob-peso-ideal').value){
+    toast('Preencha altura, peso atual e peso ideal.'); return;
+  }
+  showObStep(3);
+});
+document.getElementById('ob-back-3').addEventListener('click', ()=>showObStep(2));
+
+document.getElementById('ob-next-3').addEventListener('click', ()=>{
+  const idade = parseFloat(document.getElementById('ob-idade').value);
+  const sexo = document.querySelector('input[name="ob-sexo"]:checked').value;
+  const altura = parseFloat(document.getElementById('ob-altura').value);
+  const pesoAtual = parseFloat(document.getElementById('ob-peso-atual').value);
+  const pesoIdeal = parseFloat(document.getElementById('ob-peso-ideal').value);
+  const atividade = parseFloat(document.getElementById('ob-atividade').value);
+  const objetivo = document.getElementById('ob-objetivo').value;
+
+  // Mifflin-St Jeor
+  let tmb = sexo === 'M'
+    ? (10*pesoAtual) + (6.25*altura) - (5*idade) + 5
+    : (10*pesoAtual) + (6.25*altura) - (5*idade) - 161;
+  let manutencao = tmb * atividade;
+  let metaFinal = manutencao;
+  if(objetivo === 'perder') metaFinal = manutencao - 500;
+  if(objetivo === 'ganhar_massa') metaFinal = manutencao - 250;
+  metaFinal = Math.max(1200, Math.round(metaFinal));
+
+  const imc = (pesoAtual / Math.pow(altura/100, 2)).toFixed(1);
+  let imcLabel = 'peso normal';
+  if(imc < 18.5) imcLabel = 'abaixo do peso';
+  else if(imc >= 25 && imc < 30) imcLabel = 'sobrepeso';
+  else if(imc >= 30) imcLabel = 'obesidade';
+
+  const falta = (pesoAtual - pesoIdeal).toFixed(1);
+
+  document.getElementById('ob-result-cal').textContent = metaFinal + ' kcal';
+  document.getElementById('ob-result-detail').textContent = `Baseado em ${pesoAtual}kg, ${altura}cm, ${idade} anos, objetivo: ${objetivo==='perder'?'perder peso':objetivo==='manter'?'manter peso':'ganhar massa'}`;
+  document.getElementById('ob-result-imc').textContent = imc;
+  document.getElementById('ob-result-falta').textContent = (falta>0?falta:'0') + 'kg';
+
+  window._obData = { idade, sexo, altura, pesoAtual, pesoIdeal, atividade, objetivo, metaFinal };
+  showObStep(4);
+});
+
+document.getElementById('ob-finish').addEventListener('click', async ()=>{
+  const d = window._obData;
+  if(d){
+    await sb.from('user_goals').insert({
+      daily_calorie_goal: d.metaFinal,
+      weight_goal_kg: d.pesoIdeal,
+      current_weight_kg: d.pesoAtual
+    });
+    await sb.from('weight_log').insert({ weight_kg: d.pesoAtual });
+    localStorage.setItem('leve21_onboarded', '1');
+    document.getElementById('goal-input').value = d.metaFinal;
+    document.getElementById('stat-meta').textContent = d.metaFinal;
+  }
+  document.getElementById('onboard-overlay').classList.add('hidden');
+  loadMeals(); loadDiet(); loadRoutine();
+});
+
+async function checkOnboarding(){
+  const { data } = await sb.from('user_goals').select('*').limit(1);
+  const already = localStorage.getItem('leve21_onboarded') || (data && data.length>0);
+  if(!already){
+    document.getElementById('onboard-overlay').classList.remove('hidden');
+  }
+}
+checkOnboarding();
+
+/* ===================== INIT ===================== */
+loadMeals();
+loadDiet();
+loadRoutine();
+sb.from('user_goals').select('*').order('updated_at',{ascending:false}).limit(1).then(({data})=>{
+  if(data && data[0]){
+    document.getElementById('goal-input').value = data[0].daily_calorie_goal;
+    document.getElementById('stat-meta').textContent = data[0].daily_calorie_goal;
+  }
+});
+</script>
+</body>
+</html>
